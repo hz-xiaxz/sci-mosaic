@@ -34,7 +34,7 @@ palette or a larger body size.
 
 ```typst
 #import "@preview/sci-mosaic:0.1.0" as sci
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 
 #show: sci.setup.with(
   palette: "academic",
@@ -222,7 +222,7 @@ with `make previews`.
 - No `only` and `uncover`. Mosaic's `steps.pause` covers the reveal a research
   talk actually uses; `m.steps.on` and `m.steps.reveal` cover the rest.
 - Components take no `fill:` or `size:`; they are labeled and styled by rules.
-- Mosaic 0.0.1 needs Typst 0.15 and its API is still moving, so this package
+- Mosaic 0.0.2 needs Typst 0.15 and its API is still moving, so this package
   makes no stability promise before Mosaic 1.0.
 
 ## Development

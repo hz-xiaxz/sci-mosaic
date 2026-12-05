@@ -5,9 +5,9 @@
 // three configured layouts, and one `apply` function holding every set and
 // show rule the theme owns, for Mosaic's own cell vocabulary and for the
 // `<sci-*>` labels the components emit. Mosaic's engine does the rest.
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 #import "palettes.typ" as palettes
-#import "colors.typ": publish
+#import "colors.typ": colors, publish
 #import "components.typ": clock
 
 #let fail(message) = assert(false, message: "sci-mosaic: " + message)
@@ -129,8 +129,16 @@
     )),
   ))
   if progress {
+    // On an inverted slide Mosaic paints the bar from the swapped palette,
+    // whose accent vanishes on the accent ground of a focus slide. Draw it in
+    // the knocked-out ink instead, like the footer.
+    let paint = if text.fill == colors().canvas {
+      (accent: text.fill, fill: text.fill.transparentize(70%))
+    } else {
+      (:)
+    }
     place(bottom, m.components.progress(
-      variant: "line", count: "slides", width: 100%, thickness: 2.5pt,
+      variant: "line", count: "slides", width: 100%, thickness: 2.5pt, ..paint,
     ))
   }
 }

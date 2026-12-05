@@ -20,7 +20,7 @@
 //
 // Ids made only of digits and dashes are therefore reserved for anonymous
 // cells; a named cell needs a letter in it.
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 
 #let fail(message) = assert(false, message: "sci-mosaic: " + message)
 

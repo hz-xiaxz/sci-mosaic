@@ -1,7 +1,7 @@
 // The sci-mosaic gallery: every palette, grid, and component on its own slide.
 // Compile with `--input theme=dark` to see another palette.
 #import "@preview/sci-mosaic:0.1.0" as sci
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 
 #show: sci.setup.with(
   palette: sys.inputs.at("theme", default: "academic"),

@@ -6,7 +6,7 @@
 // Mosaic and Typst: `m.slide`, `m.grids`, `m.steps.pause`, `set` and `show`.
 //
 //   #import "@preview/sci-mosaic:0.1.0" as sci
-//   #import "@preview/mosaic:0.0.1" as m
+//   #import "@preview/mosaic:0.0.2" as m
 //   #show: sci.setup.with(palette: "academic", title: [A talk])
 //   #m.slide(layout: "title")
 //   #m.slide(sci.grids.spread)[== Heading][#sci.figbox(..)][Commentary.]

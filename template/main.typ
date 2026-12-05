@@ -1,5 +1,5 @@
 #import "@preview/sci-mosaic:0.1.0" as sci
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 
 // Choose a palette before composing the talk. Compile with
 // `--input theme=dark` or `--input text-size=22` to try another look.

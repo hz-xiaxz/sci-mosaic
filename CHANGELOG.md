@@ -5,6 +5,8 @@
 First release: [sci-brain-slides](https://github.com/GiggleLiu/sci-brain-slides)
 rebuilt on [Mosaic](https://github.com/vincentarelbundock/mosaic).
 
+- Built on Mosaic 0.0.2. The progress line on an inverted slide is drawn in
+  the knocked-out ink, so it stays visible on the accent ground of `focus`.
 - Headings, the cover title, hero equations, and the ground of an inverted
   focus slide carry the palette accent, so the academic palette keeps
   sci-brain's indigo look.

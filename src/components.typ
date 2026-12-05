@@ -9,7 +9,7 @@
 // Panels come from Mosaic's own components, which resolve their fill from the
 // deck palette by role, so a warning callout is tinted correctly on a dark
 // deck without this module knowing a single color.
-#import "@preview/mosaic:0.0.1" as m
+#import "@preview/mosaic:0.0.2" as m
 
 #let fail(message) = assert(false, message: "sci-mosaic: " + message)
 

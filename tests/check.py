@@ -93,7 +93,7 @@ def main():
         brand = deck / "brand.typ"
         brand.write_text(
             f'#import "{spec}": *\n'
-            '#import "@preview/mosaic:0.0.1" as m\n'
+            '#import "@preview/mosaic:0.0.2" as m\n'
             '#show: setup.with(palette: palettes.brand(rgb("#aa1e2b")), colors: (accent: rgb("#0a7"),), '
             'title: [Brand], footer: [Footer], progress: false)\n'
             '#m.slide(layout: "title")\n'
@@ -108,7 +108,7 @@ def main():
         anon = deck / "anon.typ"
         anon.write_text(
             f'#import "{spec}": *\n'
-            '#import "@preview/mosaic:0.0.1" as m\n'
+            '#import "@preview/mosaic:0.0.2" as m\n'
             '#show: setup.with(title: [Anon])\n'
             '#show label("mosaic-cell-2-2"): it => [#metadata("hit") <cell>#it]\n'
             '#m.slide(grids.rows(grids.header, grids.columns(auto, auto), m.grids.track(2fr, grids.columns(3))),'
@@ -123,7 +123,7 @@ def main():
         shape = deck / "shape.typ"
         shape.write_text(
             f'#import "{spec}": *\n'
-            '#import "@preview/mosaic:0.0.1" as m\n'
+            '#import "@preview/mosaic:0.0.2" as m\n'
             '#show: setup.with(title: [Shape])\n'
             '#show label("mosaic-cell-2-1-2"): it => [#metadata("deep") <cell>#it]\n'
             '#m.slide(grids.shape(3, (2, 1)), cells: (header: [== S], "1-3": [x], "2-1-2": [y], "2-2": [z]))\n'
@@ -139,7 +139,7 @@ def main():
         pacing = deck / "pacing.typ"
         pacing.write_text(
             f'#import "{spec}": *\n'
-            '#import "@preview/mosaic:0.0.1" as m\n'
+            '#import "@preview/mosaic:0.0.2" as m\n'
             '#show: setup.with(title: [Pacing])\n'
             '== First\n#pacing(2)\nA.\n#m.steps.pause\nB.\n'
             '== Second\n#pacing(3)\n#context [#metadata(str(state("sci-mosaic:clock", 0).get())) <clock>]\n'
@@ -150,7 +150,7 @@ def main():
 
         # Invalid inputs fail with the package's own messages.
         test = deck / "errors.typ"
-        preamble = f'#import "{spec}": *\n#import "@preview/mosaic:0.0.1" as m\n'
+        preamble = f'#import "{spec}": *\n#import "@preview/mosaic:0.0.2" as m\n'
         for code, message in (
             ('#show: setup.with(palette: "missing")', "palette must be one of"),
             ('#show: setup.with(palette: 3)', "palette must be a name"),
