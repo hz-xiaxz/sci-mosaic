@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PALETTES = ("academic", "dark", "minimal", "vibrant")
 STARTER_PAGES = 6
-GALLERY_PAGES = 35
+GALLERY_PAGES = 41
 
 
 def pdf_pages(path):
@@ -89,6 +89,10 @@ def main():
                 assert count == STARTER_PAGES, f"{size}pt {palette} starter spilled onto {count} pages"
         print("PASS starter fits at 20, 22, and 24pt in every palette")
 
+        # A custom starter font reaches the title and body on the CLI path.
+        run("compile", entry, output / "starter-font.pdf",
+            inputs=[("font", "DejaVu Serif"), ("overflow", "error")])
+
         # A brand palette and a Mosaic color override compose with setup.
         brand = deck / "brand.typ"
         brand.write_text(
@@ -98,6 +102,8 @@ def main():
             'title: [Brand], footer: [Footer], progress: false)\n'
             '#m.slide(layout: "title")\n'
             '== A slide\n#stat([13], [weeks], unit: [long])\n'
+            '#callout(kind: "secondary", color: rgb("#789"), compact: true, size: 14pt)[Custom callout.]\n'
+            '#(gadgets.qr_card)(square(size: 20pt), [Source], url: "https://example.org", horizontal: true)\n'
             '#context { assert(colors().accent == rgb("#0a7")); assert(colors().canvas.to-hex() == "#ffffff") }\n'
             '#m.slide(grids.focus, invert: true)[Done.]\n'
         )
@@ -153,12 +159,14 @@ def main():
         preamble = f'#import "{spec}": *\n#import "@preview/mosaic:0.0.2" as m\n'
         for code, message in (
             ('#show: setup.with(palette: "missing")', "palette must be one of"),
+            ('#show: setup.with(font: ())', "font must be a nonempty font name"),
             ('#show: setup.with(palette: 3)', "palette must be a name"),
             ('#show: setup.with(colors: 3)', "colors must be a dictionary"),
             ('#show: setup.with(title: [T])\n== S\n#callout(kind: "loud")[x]', "callout kind must be one of"),
             ('#show: setup.with(title: [T])\n== S\n#data-table()', "data-table requires"),
             ('#show: setup.with(title: [T])\n== S\n#data-table(("A", "B"), ("one",))', "same number of cells"),
             ('#show: setup.with(title: [T])\n== S\n#data-table(("A",), ("b",), highlight: (1,))', "data-table highlight must be"),
+            ('#show: setup.with(title: [T])\n== S\n#data-table(("A",), ("b",), highlight-col: 1)', "valid zero-based column index"),
             ('#show: setup.with(title: [T])\n== S\n#conclusion-grid((label: [a], title: [b], body: [c]), highlight: 1)', "conclusion-grid highlight must be"),
             ('#show: setup.with(title: [T])\n== S\n#spec-list((term: [a]))', "must be a record with term and desc"),
             ('#show: setup.with(title: [T])\n== S\n#key-links(("only",))', "key-links entries must be"),

@@ -5,6 +5,7 @@
 
 #show: sci.setup.with(
   palette: sys.inputs.at("theme", default: "academic"),
+  font: sci.font-from-input(sys.inputs.at("font", default: "linux")),
   overflow: sys.inputs.at("overflow", default: "off"),
   footer: [sci-mosaic · component gallery],
   title: [A place for every idea],
@@ -110,10 +111,10 @@
 
 == Callouts / a consistent visual language
 #grid(columns: (1fr, 1fr), gutter: 0.6em,
-  sci.callout(title: [Context])[State what the audience needs to know.],
+  sci.callout(kind: "primary", title: [Context])[State what the audience needs to know.],
   sci.callout(kind: "warning", title: [Limitation])[Explain where the result stops.],
   sci.callout(kind: "danger", title: [Pitfall])[Name the mistake to avoid.],
-  sci.callout(kind: "plain", title: [Aside])[Keep the supporting note quiet.],
+  sci.callout(kind: "secondary", compact: true, size: 0.9em, title: [Aside])[Keep the supporting note quiet.],
 )
 
 == Stats / quantities with their meaning
@@ -139,8 +140,51 @@
   ("4", "0.50 σ", "2×"),
   ("16", "0.25 σ", "4×"),
   highlight: (2,),
+  highlight-col: 1,
 )
 #text(size: 0.7em)[Analytical values for independent samples with variance $sigma^2$.]
+
+= Talk gadgets
+
+#let (compare_table, avatar, avatar_chip, term, rlink, hl, say, cite_note,
+      stacked_bar, fit_height) = sci.gadgets
+#let (chat, msg, chat_sys) = sci.chat-gadgets()
+
+== Compare designs in words
+#compare_table(
+  ([Design], [Benefit], [Trade-off]),
+  ([Shared calibration], [Fewer calibration runs], [Errors may be correlated]),
+  ([Separate calibrations], [Independent measurements], [More setup time]),
+  columns: (1fr, 1fr, 1.3fr),
+  highlight: (1,),
+  highlight-col: 2,
+)
+#say[Use #hl[independent calibrations] when the error model requires independence.]
+#cite_note[See the #rlink("https://github.com/GiggleLiu/sci-brain-slides")[original slide toolkit].]
+
+== Attribute collaborators
+#grid(columns: (1fr, 2fr), align: center + horizon,
+  avatar([AB], [A. Brown], sub: [Measurements]),
+  avatar_chip(([CD], [EF]), [C. Diaz and E. Fox], sub: [Analysis]),
+)
+
+== Break down the variance
+#stacked_bar([Illustrative error budget],
+  (label: [Calibration], pct: 60),
+  (label: [Sampling], pct: 30),
+  (label: [Readout], pct: 10),
+)
+#fit_height(1em, [Repeat runs to estimate #term("https://en.wikipedia.org/wiki/Sampling_error")[sampling error].])
+
+== Reproduce a short dialogue
+#chat(
+  chat_sys[Planning meeting],
+  msg([A], name: [Researcher], me: true)[Which runs share a calibration?],
+  msg([B], name: [Collaborator])[The runs from the same batch.],
+  compact: true,
+)
+
+= More research components
 
 == Definition and theorem / separate their jobs
 #sci.definition(title: [Sample mean])[$ hat(mu) = 1/N sum_(i=1)^N x_i $]
@@ -235,6 +279,6 @@ The estimate assumes #sci.diagrams.pin(1)independent samples#sci.diagrams.pin(2)
 == Where to go next
 #sci.key-links(
   ("Code", link("https://github.com/hz-xiaxz/sci-mosaic")[github.com/hz-xiaxz/sci-mosaic]),
-  ("Origin", link("https://github.com/GiggleLiu/sci-brain-slides")[GiggleLiu/sci-brain-slides]),
+  ("Origin", link("https://github.com/GiggleLiu/sci-brain-slides/releases/tag/v0.2.0")[GiggleLiu and the sci-brain-slides contributors]),
   ("Base", link("https://vincentarelbundock.github.io/mosaic")[Mosaic for Typst]),
 )

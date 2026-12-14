@@ -6,12 +6,14 @@ things: a Mosaic theme with five palettes, and a set of research components
 that go inside any cell. Three grids with named cells cover the shapes a
 research talk keeps reaching for. Everything else is Mosaic and Typst.
 
-It is a rewrite of [sci-brain-slides](https://github.com/GiggleLiu/sci-brain-slides)
-by [GiggleLiu](https://github.com/GiggleLiu), which extracted the design
-system from the [sci-brain](https://github.com/QuantumBFS/sci-brain)
-`write-slides` skill. The palettes, the components, and the sample talk are
-theirs; this package moves them from Touying onto Mosaic and deletes what
-Mosaic already provides.
+sci-mosaic adapts the palettes, research components, and sample talk from
+[sci-brain-slides](https://github.com/GiggleLiu/sci-brain-slides), originally
+created by [GiggleLiu](https://github.com/GiggleLiu) and the sci-brain-slides
+contributors. The original design came from the
+[sci-brain](https://github.com/QuantumBFS/sci-brain) `write-slides` skill.
+The Metropolis-inspired vibrant frame, callout and table enhancements, talk
+gadgets, and dialogue builders are adapted from
+[sci-brain-slides v0.2.0](https://github.com/GiggleLiu/sci-brain-slides/releases/tag/v0.2.0).
 
 ![Six slides from the starter talk: cover, two columns, a hero equation, a figure with commentary, two cards, and an inverted closing statement](docs/starter.png)
 
@@ -28,7 +30,9 @@ typst compile main.typ
 ```
 
 Compile with `--input theme=dark` or `--input text-size=22` to try another
-palette or a larger body size.
+palette or a larger body size. Use `--input font="Your Installed Font"` to
+change the body font. The starter and gallery also accept the `linux`,
+`macos`, and `cjk_macos` presets from `sci.fonts`.
 
 ## Write a talk
 
@@ -165,16 +169,15 @@ band and `gutter:` sets the gap between cells.
 #m.slide(sci.grids.shape(3, 2))[== Three over two][a][b][c][d][e]
 ```
 
-**Components** take content and semantic arguments, never paint or size. Each
-labels its parts (`<sci-callout>`, `<sci-figbox-caption>`,
+**Components** take content and label their parts (`<sci-callout>`, `<sci-figbox-caption>`,
 `<sci-table-highlight>`, ...) and the theme's show rules paint them, so one
 rule after `setup` restyles every instance.
 
 | Component | Arguments |
 |---|---|
-| `callout` | `body, kind: "note" \| "warning" \| "danger" \| "plain", title: none` |
+| `callout` | `body, kind: "note", title: none, color: none, compact: false, size: auto` |
 | `figbox` | `title, body, caption: none` |
-| `data-table` | `..rows, highlight: ()` — first row is the header |
+| `data-table` | `..rows, highlight: (), highlight-col: none`. The first row is the header. |
 | `stat` | `value, meaning, unit: none` |
 | `punch` | `value, meaning, unit: none, source: none` |
 | `spec-list` | `..records` with `term`, `desc`, optional `tag` |
@@ -183,8 +186,38 @@ rule after `setup` restyles every instance.
 | `key-links` | `..(label, content)` pairs |
 | `pacing` | `minutes` — a cumulative rehearsal clock, counted once per slide |
 
+Callout kinds are `note`, `primary`, `secondary`, `warning`, `danger`, and
+`plain`. Table row highlights count from the first body row at zero, and
+`highlight-col` counts columns from the left at zero.
+
 Cards, quotes, badges, dividers, figures, and progress indicators are Mosaic's
 own `m.components`.
+
+**`gadgets`** supplies palette-aware talk components. Destructure the names
+you use from `sci.gadgets`. Lengths default to the surrounding text size where
+appropriate.
+
+| Gadget | Use |
+|---|---|
+| `compare_table(..rows, highlight: (), highlight-col: none, columns: auto)` | Compare prose across rows and columns |
+| `avatar(image, name, sub: none)`, `avatar_chip(image, name, sub: none)` | Credit collaborators using one image or an array of images for a chip |
+| `term(url, body)`, `rlink(url, body)`, `hl(body)` | Mark terms, reference links, and inline emphasis |
+| `say(body)`, `cite_note(body)` | Add a takeaway or source line |
+| `stacked_bar(title, ..segments)` | Plot records with `label`, numeric `pct`, and optional `color` |
+| `fit_height(height, body)` | Scale content to a target height |
+| `qr_card(qr, title, url: none)` | Frame QR artwork supplied by your deck and add a clickable URL |
+
+**`chat-gadgets()`** returns opt-in transcript builders that use the deck colors.
+
+```typst
+#let (chat, msg, chat_sys) = sci.chat-gadgets()
+#chat(
+  chat_sys[Planning meeting],
+  msg([A], name: [Researcher], me: true)[Which runs share a calibration?],
+  msg([B], name: [Collaborator])[The runs from the same batch.],
+  compact: true,
+)
+```
 
 **`colors()`** reads the deck's resolved palette inside `context`, for the
 figure drawn in Typst that should use the deck accent.
@@ -221,9 +254,13 @@ with `make previews`.
   variant, `m.slide(layout: "title")`, and an inverted `focus` grid.
 - No `only` and `uncover`. Mosaic's `steps.pause` covers the reveal a research
   talk actually uses; `m.steps.on` and `m.steps.reveal` cover the rest.
-- Components take no `fill:` or `size:`; they are labeled and styled by rules.
 - Mosaic 0.0.2 needs Typst 0.15 and its API is still moving, so this package
   makes no stability promise before Mosaic 1.0.
+
+The `vibrant` palette uses teal title bars, vertically centered standard
+slide bodies, and a progress footer. Pass `metropolis: false` to
+`sci.setup` to use the regular frame. Set `font` in `sci.setup` to an
+installed font family, a list of families, or a value such as `sci.fonts.linux`.
 
 ## Development
 

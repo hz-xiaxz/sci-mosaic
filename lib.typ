@@ -10,7 +10,7 @@
 //   #show: sci.setup.with(palette: "academic", title: [A talk])
 //   #m.slide(layout: "title")
 //   #m.slide(sci.grids.spread)[== Heading][#sci.figbox(..)][Commentary.]
-#import "src/theme.typ": setup, theme
+#import "src/theme.typ": setup, theme, fonts, font-from-input
 #import "src/colors.typ": colors
 #import "src/palettes.typ" as palettes
 #import "src/grids.typ" as grids
@@ -20,3 +20,5 @@
   conclusion-grid, key-links, pacing,
 )
 #import "src/diagrams.typ" as diagrams
+#import "src/gadgets.typ": gadgets
+#import "src/chat.typ": chat-gadgets

@@ -8,8 +8,10 @@
 //
 // Panels come from Mosaic's own components, which resolve their fill from the
 // deck palette by role, so a warning callout is tinted correctly on a dark
-// deck without this module knowing a single color.
+// deck.
 #import "@preview/mosaic:0.0.2" as m
+#import "colors.typ": colors
+#import "gadgets.typ": tint-paper, valid-size
 
 #let fail(message) = assert(false, message: "sci-mosaic: " + message)
 
@@ -26,6 +28,8 @@
 // ── Callout ────────────────────────────────────────────────────────────
 #let callout-kinds = (
   note: "accent",
+  primary: "accent",
+  secondary: "neutral",
   warning: "warning",
   danger: "error",
   plain: "neutral",
@@ -33,9 +37,9 @@
 
 /// A remark set apart from the argument, with a semantic side stripe.
 ///
-/// `kind` is `note` (the deck accent, the default), `warning`, `danger`, or
-/// `plain`. Each maps to a Mosaic role, so the stripe and the panel tint follow
-/// the active palette.
+/// `kind` is `note` (the default), `primary`, `secondary`, `warning`,
+/// `danger`, or `plain`. Set `color` to override the stripe and tint,
+/// `compact` for tighter paragraph and list spacing, and `size` for text size.
 ///
 /// ```typ
 /// #sci.callout(kind: "warning", title: [Limitation])[
@@ -44,18 +48,37 @@
 /// ```
 ///
 /// Labels: `<sci-callout>` on the whole panel.
-#let callout(body, kind: "note", title: none) = {
+#let callout(body, kind: "note", title: none, color: none, compact: false, size: auto) = {
   if kind not in callout-kinds {
     fail(
       "callout kind must be one of "
         + callout-kinds.keys().map(repr).join(", "),
     )
   }
-  band("sci-callout", m.components.callout(
-    role: callout-kinds.at(kind),
-    title: title,
-    body,
-  ))
+  assert(color == none or type(color) == type(black), message: "sci-mosaic: callout color must be a color or none")
+  assert(type(compact) == bool, message: "sci-mosaic: callout compact must be a boolean")
+  assert(size == auto or valid-size(size), message: "sci-mosaic: callout size must be a positive length or auto")
+  band("sci-callout", context {
+    let c = colors()
+    let tones = (accent: c.accent, warning: c.warning, error: c.error, neutral: c.line)
+    let role = callout-kinds.at(kind)
+    let stripe = if color != none { color } else if kind == "secondary" { c.muted } else { tones.at(role) }
+    m.components.callout(
+      role: role,
+      title: title,
+      accent: stripe,
+      fill: if color != none or kind == "secondary" { tint-paper(c, stripe, 11%) } else { auto },
+      stroke: (left: 3pt + stripe, rest: 0.5pt + tint-paper(c, stripe, 30%)),
+      inset: if compact { (x: 0.55em, y: 0.35em) } else { auto },
+      text: if size == auto { (:) } else { (size: size) },
+      {
+        set par(leading: 0.48em, spacing: 0.5em) if compact
+        set list(spacing: 0.35em) if compact
+        set enum(spacing: 0.35em) if compact
+        body
+      },
+    )
+  })
 }
 
 // ── Figure ─────────────────────────────────────────────────────────────
@@ -151,7 +174,8 @@
 
 /// A comparison table. Positional rows; the first row is the header. The first
 /// column is the row label, value columns are centered, and `highlight` names
-/// zero-based body rows to emphasize.
+/// zero-based body rows to emphasize. `highlight-col` takes a zero-based
+/// column index and emphasizes the body cells in that column.
 ///
 /// ```typ
 /// #sci.data-table(
@@ -165,10 +189,10 @@
 /// Labels: `<sci-table>` on the table, `<sci-table-header>` on header cells,
 /// `<sci-table-value>` on value cells, `<sci-table-highlight>` on cells of
 /// highlighted rows.
-#let data-table(..rows, highlight: ()) = {
+#let data-table(..rows, highlight: (), highlight-col: none) = {
   let all = rows.pos()
   if rows.named().len() > 0 {
-    fail("data-table takes positional rows and highlight:")
+    fail("data-table takes positional rows, highlight, and highlight-col")
   }
   if all.len() == 0 or type(all.first()) != array or all.first().len() == 0 {
     fail("data-table requires a nonempty header row")
@@ -183,19 +207,34 @@
   ) {
     fail("data-table highlight must be an array of zero-based body row indices")
   }
+  if highlight-col != none and (
+    type(highlight-col) != int or highlight-col < 0 or highlight-col >= ncols
+  ) {
+    fail("data-table highlight-col must be a valid zero-based column index")
+  }
   let cell(j, it, emphasized) = {
     let body = as-content(it)
     let body = if j == 0 { body } else { tag("sci-table-value", body) }
     if emphasized { tag("sci-table-highlight", body) } else { body }
   }
-  [#table(
+  let render(fill: auto) = [#table(
     columns: (auto,) + (1fr,) * (ncols - 1),
     align: (left + horizon,) + (center + horizon,) * (ncols - 1),
+    ..if highlight-col != none { (fill: fill) } else { (:) },
     table.header(..all.first().map(h => tag("sci-table-header", as-content(h)))),
     ..all.slice(1).enumerate().map(((i, row)) => (
-      row.enumerate().map(((j, it)) => cell(j, it, i in highlight))
+      row.enumerate().map(((j, it)) => cell(j, it, i in highlight or j == highlight-col))
     )).flatten(),
   )#label("sci-table")]
+  if highlight-col == none {
+    render()
+  } else {
+    context {
+      let c = colors()
+      let tint = tint-paper(c, c.accent, 10%)
+      render(fill: (x, y) => if x == highlight-col and y > 0 { tint })
+    }
+  }
 }
 
 // ── Theory ─────────────────────────────────────────────────────────────
