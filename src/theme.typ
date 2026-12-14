@@ -9,6 +9,17 @@
 #import "palettes.typ" as palettes
 #import "colors.typ": colors, publish
 #import "components.typ": clock
+#import "gadgets.typ": on-color
+
+// Platform presets for the deck body. Pass an installed family or an array
+// of families when selecting your own fallback chain.
+#let fonts = (
+  linux: "DejaVu Sans",
+  macos: "Avenir Next",
+  cjk_macos: ("Avenir Next", "Hiragino Sans GB"),
+)
+
+#let font-from-input(value) = fonts.at(value, default: value)
 
 #let fail(message) = assert(false, message: "sci-mosaic: " + message)
 
@@ -43,7 +54,7 @@
   show heading.where(depth: 2): it => block(
     width: 100%,
     inset: (bottom: 0.4em),
-    stroke: (bottom: 0.7pt + colors.line),
+    stroke: if options.metropolis { none } else { (bottom: 0.7pt + colors.line) },
     it,
   )
   show heading: set block(below: 0.5em)
@@ -107,7 +118,23 @@
   show label("sci-pacing"): set text(size: 0.6em, fill: colors.muted)
 
   publish(colors)
-  body
+  if options.metropolis {
+    let ink = on-color(colors.accent)
+    show label("mosaic-cell-header"): set block(fill: colors.accent)
+    show label("mosaic-cell-header"): set text(fill: ink)
+    show label("mosaic-cell-header"): it => {
+      show heading.where(depth: 2): set text(fill: ink)
+      it
+    }
+    show block: it => {
+      let id = it.fields().at("label", default: none)
+      set align(left + horizon) if id != none and str(id).match(regex("^mosaic-cell-body(-[0-9]+)?$")) != none
+      it
+    }
+    show label("mosaic-cell-figure"): set align(left + horizon)
+    show label("mosaic-cell-commentary"): set align(left + horizon)
+    body
+  } else { body }
 }
 
 // Deck chrome, drawn on the foreground plane of every numbered slide so it
@@ -150,7 +177,8 @@
   colors: palettes.academic,
   defaults: (:),
   options: (
-    font: "DejaVu Sans",
+    font: fonts.linux,
+    metropolis: false,
     font-mono: "DejaVu Sans Mono",
     font-math: "New Computer Modern Math",
   ),
@@ -179,8 +207,9 @@
 /// palette dictionary such as `sci.palettes.brand(rgb("#aa1e2b"))`. `footer`
 /// is text repeated at the bottom left of every numbered slide and `progress`
 /// toggles the progress line along the bottom edge. `font`, `font-mono`, and
-/// `font-math` name the families. Every other named argument is an ordinary
-/// Mosaic `setup` option: `title`, `subtitle`, `authors`, `date`, `colors`,
+/// `font-math` name the families. The `vibrant` palette uses Metropolis
+/// chrome by default. Use `metropolis: false` for the regular frame. Every
+/// other named argument is an ordinary Mosaic `setup` option: `title`, `subtitle`, `authors`, `date`, `colors`,
 /// `handout`, `output`, `overflow`, `cells`, and the rest.
 ///
 /// -> content
@@ -189,6 +218,7 @@
   palette: "academic",
   footer: none,
   progress: true,
+  metropolis: auto,
   ..options,
 ) = {
   if options.pos().len() > 0 {
@@ -209,6 +239,17 @@
   } else {
     fail("palette must be a name or a palette dictionary")
   }
+  if metropolis != auto and type(metropolis) != bool {
+    fail("metropolis must be a boolean or auto")
+  }
+  let font = named.at("font", default: fonts.linux)
+  let valid-font = (type(font) == str and font != "") or (
+    type(font) == array and font.len() > 0 and font.all(name => type(name) == str and name != "")
+  )
+  if not valid-font {
+    fail("font must be a nonempty font name or array of font names")
+  }
+  named.insert("metropolis", if metropolis == auto { base == palettes.vibrant } else { metropolis })
   let overrides = named.at("colors", default: (:))
   if type(overrides) != dictionary {
     fail("colors must be a dictionary of palette overrides")

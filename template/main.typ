@@ -5,6 +5,7 @@
 // `--input theme=dark` or `--input text-size=22` to try another look.
 #show: sci.setup.with(
   palette: sys.inputs.at("theme", default: "academic"),
+  font: sci.font-from-input(sys.inputs.at("font", default: "linux")),
   overflow: sys.inputs.at("overflow", default: "off"),
   title: [Finding structure in noise],
   subtitle: [What repeated measurements can tell us],

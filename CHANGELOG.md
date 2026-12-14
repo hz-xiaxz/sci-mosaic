@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Adapted the Metropolis-inspired vibrant frame, upgraded callouts, column
+  highlighting, talk gadgets, dialogue builders, and platform font presets from
+  [sci-brain-slides v0.2.0](https://github.com/GiggleLiu/sci-brain-slides/releases/tag/v0.2.0).
+- Added a `font` CLI input to the starter and gallery.
+
 ## 0.1.0
 
 First release: [sci-brain-slides](https://github.com/GiggleLiu/sci-brain-slides)
